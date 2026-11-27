@@ -4,17 +4,21 @@ import { useEffect, useState } from "react";
 import { edition } from "./edition";
 
 const localDate = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Kolkata",
+  timeZone: edition.timeZone,
 });
 const editionDate = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "full",
-  timeZone: "Asia/Kolkata",
+  timeZone: edition.timeZone,
 });
-const keralaUtcOffsetMs = (5 * 60 + 30) * 60_000;
-const dayLengthMs = 24 * 60 * 60_000;
+const minuteMs = 60_000;
+
+function formatDateline(date: string | number) {
+  const value = new Date(date);
+  return { isoDate: localDate.format(value), label: editionDate.format(value) };
+}
 
 export function Dateline({ printedAt }: { printedAt: string }) {
-  const [date, setDate] = useState(printedAt);
+  const [date, setDate] = useState(() => formatDateline(printedAt));
 
   useEffect(() => {
     let timeout = 0;
@@ -22,9 +26,10 @@ export function Dateline({ printedAt }: { printedAt: string }) {
     function update() {
       window.clearTimeout(timeout);
       const now = new Date();
-      setDate(now.toISOString());
-      const timeSinceMidnight = (now.getTime() + keralaUtcOffsetMs) % dayLengthMs;
-      timeout = window.setTimeout(update, dayLengthMs - timeSinceMidnight);
+      const nextDate = formatDateline(now.getTime());
+      setDate((current) => (current.isoDate === nextDate.isoDate ? current : nextDate));
+      // Check on minute boundaries so midnight follows the chosen time zone, including DST.
+      timeout = window.setTimeout(update, minuteMs - (now.getTime() % minuteMs));
     }
 
     function updateWhenVisible() {
@@ -41,21 +46,18 @@ export function Dateline({ printedAt }: { printedAt: string }) {
     };
   }, []);
 
-  const value = new Date(date);
-  return (
-    <time dateTime={localDate.format(value)}>{editionDate.format(value)}</time>
-  );
+  return <time dateTime={date.isoDate}>{date.label}</time>;
 }
 
 export function ScrollReveals() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          entry.target.classList.add("ink-in");
+          entry.target.classList.add(entry.target.hasAttribute("data-pencil") ? "pencil-drawn" : "ink-in");
           observer.unobserve(entry.target);
         }
       },
@@ -63,7 +65,7 @@ export function ScrollReveals() {
     );
 
     document
-      .querySelectorAll("[data-ink]")
+      .querySelectorAll("[data-ink], [data-pencil]")
       .forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, []);
@@ -80,11 +82,12 @@ const ticker = [
 
 export function RunningPress() {
   const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  // Keep the ticker readable until the pause control and motion preference are ready.
+  const [motionEnabled, setMotionEnabled] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(media.matches);
+    const update = () => setMotionEnabled(!media.matches);
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
@@ -96,7 +99,7 @@ export function RunningPress() {
         <span>
           <span aria-hidden="true">✦</span> The Running Press
         </span>
-        {!reduced && (
+        {motionEnabled && (
           <button
             type="button"
             aria-controls="running-type"
@@ -108,7 +111,7 @@ export function RunningPress() {
       </div>
       <div className="press-window" id="running-type">
         <p className="sr-only">{ticker.join(". ")}.</p>
-        <div className="press-track" data-paused={paused} aria-hidden="true">
+        <div className="press-track" data-motion={motionEnabled} data-paused={paused} aria-hidden="true">
           {[0, 1].map((copy) => (
             <div className="press-copy" key={copy}>
               {ticker.map((item) => (

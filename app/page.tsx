@@ -1,33 +1,44 @@
 import Image from "next/image";
-import { edition, frontPageDeck } from "./edition";
+import { Envelope, Fingerprint, Paperclip, PencilMark } from "./editorial-details";
+import { edition, featuredProject, frontPageDispatch, otherProjects, type Project } from "./edition";
 import { EditionIntro } from "./edition-intro";
+import { PhotoLoupe } from "./photo-loupe";
 import { Dateline, RunningPress, ScrollReveals } from "./press";
-
-const [lead, ...otherProjects] = edition.projects;
+import { SectionLink } from "./section-link";
 
 function ProjectPhoto({
   project,
   sizes,
 }: {
-  project: typeof lead;
+  project: Project;
   sizes: string;
 }) {
+  const photo = (
+    <div className="photo project-photo printed-photo">
+      <Image
+        className="photo-print"
+        src={project.image.src}
+        alt={project.image.alt}
+        fill
+        sizes={sizes}
+      />
+    </div>
+  );
+
   return (
-    <figure>
-      <div className="photo project-photo">
-        <Image
-          src={project.image.src}
-          alt={project.image.alt}
-          fill
-          sizes={sizes}
-        />
-      </div>
+    <figure className="project-figure">
+      {project === featuredProject ? (
+        <PhotoLoupe src={project.image.src}>{photo}</PhotoLoupe>
+      ) : (
+        photo
+      )}
+      {project.paperclip && <Paperclip gradientId={`clip-metal-${project.id}`} />}
       <figcaption>{project.image.caption}</figcaption>
     </figure>
   );
 }
 
-function ProjectCopy({ project }: { project: typeof lead }) {
+function ProjectCopy({ project }: { project: Project }) {
   return (
     <div className="project-copy">
       <p className="folio rubric">
@@ -36,32 +47,33 @@ function ProjectCopy({ project }: { project: typeof lead }) {
       <h3>{project.headline}</h3>
       <p>{project.description}</p>
       <p className="project-stack">{project.stack}</p>
-      <div className="article-links">
-        <a
-          href={project.repository}
-          aria-label={`${project.name} source on GitHub`}
-        >
-          Source on GitHub
-        </a>
-        {project.action && (
-          <a href={project.action.url}>{project.action.label}</a>
-        )}
-      </div>
+      {(project.repository || project.action) && (
+        <div className="article-links">
+          {project.repository && (
+            <a href={project.repository} aria-label={`${project.name} source on GitHub`}>
+              Source on GitHub
+            </a>
+          )}
+          {project.action && <a href={project.action.url}>{project.action.label}</a>}
+        </div>
+      )}
     </div>
   );
 }
 
 export default function Home() {
+  // Start every dateline with the same timestamp so the printed cover matches the live page.
   const printedAt = new Date().toISOString();
 
   return (
     <>
       <EditionIntro printedAt={printedAt} />
-      <a className="skip-link" href="#front-content">
+      <SectionLink className="skip-link" section="front-content">
         Skip to front page
-      </a>
+      </SectionLink>
       <ScrollReveals />
-      <main id="front-page">
+      <main id="front-page" tabIndex={-1}>
+        {/* Front page with the masthead, headline and featured story. */}
         <div className="edition-page front-edition" id="top">
           <header className="max-shell masthead" role="banner">
             <div className="edition-line folio">
@@ -89,12 +101,12 @@ export default function Home() {
               </div>
             </div>
             <nav className="section-index folio" aria-label="Section index">
-              <a href="#front-page" className="index-front">
+              <SectionLink section="front-page" className="index-front">
                 Front Page
-              </a>
-              <a href="#the-story">The Story</a>
-              <a href="#selected-work">Selected Work</a>
-              <a href="#classifieds">Classifieds</a>
+              </SectionLink>
+              <SectionLink section="the-story">The Story</SectionLink>
+              <SectionLink section="selected-work">Selected Work</SectionLink>
+              <SectionLink section="classifieds">Classifieds</SectionLink>
             </nav>
           </header>
 
@@ -111,7 +123,7 @@ export default function Home() {
               </div>
               <h1
                 id="front-title"
-                aria-label={`Who is ${edition.name.split(" ")[0]}?`}
+                aria-label={`Who is ${edition.shortName}?`}
               >
                 <span className="headline-line">
                   <span>
@@ -119,24 +131,28 @@ export default function Home() {
                   </span>
                 </span>{" "}
                 <span className="headline-line">
-                  <span>{edition.name.split(" ")[0]}?</span>
+                  <span>{edition.shortName}?</span>
                 </span>
               </h1>
-              <p className="deck">{frontPageDeck}</p>
+              <p className="deck">{edition.frontPageDeck}</p>
             </article>
 
             <figure className="front-portrait">
-              <div className="photo portrait">
-                <Image
-                  src={edition.portrait.src}
-                  alt={edition.portrait.alt}
-                  fill
-                  preload
-                  sizes="(max-width: 650px) 90vw, (max-width: 900px) 42vw, 32vw"
-                />
-              </div>
+              <PhotoLoupe src={edition.portrait.src}>
+                <div className="photo portrait printed-photo">
+                  <Image
+                    className="photo-print"
+                    src={edition.portrait.src}
+                    alt={edition.portrait.alt}
+                    fill
+                    preload
+                    sizes="(max-width: 650px) 90vw, (max-width: 900px) 42vw, 32vw"
+                  />
+                </div>
+              </PhotoLoupe>
               <figcaption className="portrait-caption">
                 <strong>{edition.name}</strong>
+                <Fingerprint />
                 <span className="portrait-age">Age: {edition.age}</span>
               </figcaption>
             </figure>
@@ -149,19 +165,21 @@ export default function Home() {
               </div>
               <div className="brief-story">
                 <p className="folio rubric">Featured story</p>
-                <div className="photo brief-photo">
+                <div className="photo brief-photo printed-photo">
                   <Image
-                    src={lead.image.src}
+                    className="photo-print"
+                    src={featuredProject.image.src}
                     alt=""
                     fill
                     sizes="(max-width: 650px) 30vw, 16vw"
                   />
                 </div>
-                <h2 id="dispatch-title">{lead.name} takes a corner</h2>
-                <p>A racing break, right inside VS Code.</p>
-                <a className="text-link" href={`#${lead.id}`}>
+                <h2 id="dispatch-title">{frontPageDispatch.headline}</h2>
+                <p>{frontPageDispatch.summary}</p>
+                <SectionLink className="text-link pencil-anchor" section={featuredProject.id}>
                   Read the story
-                </a>
+                  <PencilMark shape="arrow" />
+                </SectionLink>
               </div>
               <p className="folio availability">
                 <span aria-hidden="true">●</span> {edition.availability}
@@ -174,6 +192,7 @@ export default function Home() {
           id="the-story"
           className="edition-page max-shell story-edition"
           aria-labelledby="story-title"
+          tabIndex={-1}
         >
           <div className="story-copy-edition">
             <div className="section-rail folio">
@@ -181,7 +200,7 @@ export default function Home() {
               <span>Profile</span>
             </div>
             <h2 id="story-title" className="section-title" data-ink>
-              The man behind the code
+              {edition.story.headline}
             </h2>
             <div className="byline folio">
               <span>By the Editorial Desk</span>
@@ -190,7 +209,7 @@ export default function Home() {
             <div className="cover-copy">
               <div className="cover-lede">
                 <p className="subdeck">
-                  One developer. An unreasonable amount of curiosity.
+                  {edition.story.subheadline}
                 </p>
                 <p>{edition.introduction}</p>
               </div>
@@ -205,10 +224,13 @@ export default function Home() {
             </div>
           </div>
           <aside className="cover-aside">
-            <p className="folio rubric cover-note">Profile notes</p>
+            <p className="folio rubric cover-note pencil-anchor" data-pencil>
+              Profile notes
+              <PencilMark shape="circle" />
+            </p>
             <blockquote>
               <p>“{edition.pullQuote}”</p>
-              <cite className="folio">{edition.name}, from his portfolio</cite>
+              <cite className="folio">{edition.story.quoteCredit}</cite>
             </blockquote>
             <dl className="education">
               {edition.education.map((item) => (
@@ -221,34 +243,41 @@ export default function Home() {
           </aside>
         </section>
 
-        <section id="selected-work" aria-labelledby="work-title">
-          <div id={lead.id} className="edition-page max-shell lead-edition">
+        <section id="selected-work" aria-labelledby="work-title" tabIndex={-1}>
+          <div id={featuredProject.id} className="edition-page max-shell lead-edition" tabIndex={-1}>
             <div className="section-rail folio">
               <span>Selected Work</span>
               <span>Project Desk</span>
+              <span className="filing-stamp" aria-hidden="true">Filed</span>
             </div>
             <h2 id="work-title" className="section-title" data-ink>
-              Stories worth printing
+              Stories worth{" "}
+              <span className="pencil-anchor" data-pencil>
+                printing
+                <PencilMark shape="underline" />
+              </span>
             </h2>
             <article className="lead-project">
               <ProjectPhoto
-                project={lead}
+                project={featuredProject}
                 sizes="(max-width: 760px) 92vw, (max-width: 1740px) 63vw, 1050px"
               />
-              <ProjectCopy project={lead} />
+              <ProjectCopy project={featuredProject} />
             </article>
           </div>
-          <div className="edition-page max-shell secondary-projects">
-            {otherProjects.map((project) => (
-              <article key={project.id} id={project.id}>
-                <ProjectPhoto
-                  project={project}
-                  sizes="(max-width: 760px) 92vw, 45vw"
-                />
-                <ProjectCopy project={project} />
-              </article>
-            ))}
-          </div>
+          {otherProjects.length > 0 && (
+            <div className="edition-page max-shell secondary-projects">
+              {otherProjects.map((project) => (
+                <article key={project.id} id={project.id}>
+                  <ProjectPhoto
+                    project={project}
+                    sizes="(max-width: 760px) 92vw, 45vw"
+                  />
+                  <ProjectCopy project={project} />
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <div className="edition-page max-shell business-grid">
@@ -291,7 +320,7 @@ export default function Home() {
         </div>
       </main>
 
-      <footer id="classifieds" className="edition-page back-edition">
+      <footer id="classifieds" className="edition-page back-edition" tabIndex={-1}>
         <section className="max-shell" aria-labelledby="contact-title">
           <div className="section-rail folio">
             <span>Classifieds</span>
@@ -307,9 +336,10 @@ export default function Home() {
             </div>
             <div className="contact-block">
               <p className="folio rubric">
-                Write to {edition.name.split(" ")[0]}
+                Write to {edition.shortName}
               </p>
               <a className="contact-email" href={`mailto:${edition.email}`}>
+                <Envelope />
                 {edition.email}
               </a>
               <ul className="article-links">
@@ -332,7 +362,7 @@ export default function Home() {
             <small>
               © {edition.established} {edition.name}
             </small>
-            <a href="#top">Back to top</a>
+            <SectionLink section="front-page">Back to top</SectionLink>
           </div>
         </div>
       </footer>

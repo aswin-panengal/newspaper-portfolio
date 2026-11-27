@@ -27,18 +27,13 @@ const body = localFont({
   display: "swap",
 });
 
-const description =
-  "An independent digital newspaper featuring Aswin Panengal’s work in AI, full-stack development, and creative software.";
-const socialImage = "/images/edition-social.jpg";
-const socialImageAlt = `${edition.name} on the front page of his Independent Portfolio Edition`;
-const socialUrl = process.env.SITE_URL
-  ? new URL(socialImage, process.env.SITE_URL).href
-  : socialImage;
+const { description, socialImage } = edition.seo;
+// Set SITE_URL when building for a public domain so share cards receive an absolute URL.
+const siteUrl = process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined;
+const socialUrl = siteUrl ? new URL(socialImage.src, siteUrl).href : socialImage.src;
 
 export const metadata: Metadata = {
-  metadataBase: process.env.SITE_URL
-    ? new URL(process.env.SITE_URL)
-    : undefined,
+  metadataBase: siteUrl,
   title: `${edition.name} | Independent Portfolio Edition`,
   description,
   openGraph: { title: edition.paper, description, type: "website" },
@@ -56,11 +51,11 @@ export default function RootLayout({
     >
       <head>
         <meta property="og:image" content={socialUrl} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={socialImageAlt} />
+        <meta property="og:image:width" content={String(socialImage.width)} />
+        <meta property="og:image:height" content={String(socialImage.height)} />
+        <meta property="og:image:alt" content={socialImage.alt} />
         <meta name="twitter:image" content={socialUrl} />
-        <meta name="twitter:image:alt" content={socialImageAlt} />
+        <meta name="twitter:image:alt" content={socialImage.alt} />
       </head>
       <body>{children}</body>
     </html>

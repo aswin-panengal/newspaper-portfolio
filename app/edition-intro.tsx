@@ -1,14 +1,18 @@
 import Image from "next/image";
-import { edition, frontPageDeck } from "./edition";
+import { edition, featuredProject, frontPageDispatch } from "./edition";
 import { Dateline } from "./press";
 
+// This runs before React hydrates so the intro can cover the first paint.
+// Keep this function self-contained because the page inlines its source.
 function startEditionIntro() {
   const root = document.documentElement;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
   const reloading = navigation?.type === "reload";
+  const { hash, pathname, search } = window.location;
+  if (hash === "#top") history.replaceState(history.state, "", pathname + search);
   if (motion.matches || navigation?.type === "back_forward") return;
-  if (!reloading && (window.location.hash || window.scrollY)) return;
+  if (!reloading && (hash || window.scrollY)) return;
 
   const listeners = new AbortController();
   const { signal } = listeners;
@@ -54,19 +58,17 @@ function startEditionIntro() {
 
   function preparePaper() {
     const paper = document.getElementById("intro-sheet");
-    // The fold is emitted last, after the printed front page is in the document.
-    if (!paper?.querySelector(".intro-paper-finish")) return;
+    const scene = paper?.closest<HTMLElement>(".intro-scene");
+    const headline = document.querySelector("#front-title .headline-line:last-child > span");
+    // Wait for the streamed paper and live headline before starting their shared timeline.
+    if (!scene || !paper?.querySelector(".intro-fold-edge") || !headline) return;
     observer.disconnect();
     window.clearTimeout(markupDeadline);
 
-    const wall = document.querySelector<HTMLImageElement>(".intro-wall img");
-    const stock = paper.querySelector<HTMLImageElement>(".intro-paper-stock img");
-    const portrait = paper.querySelector<HTMLImageElement>(".intro-print-portrait img");
+    // Give the paper and its backdrop time to paint, with a limit for slow assets.
     const assets = Promise.allSettled([
       document.fonts.ready,
-      wall?.decode(),
-      stock?.decode(),
-      portrait?.decode(),
+      ...Array.from(scene.querySelectorAll("img"), (image) => image.decode()),
     ]);
     const deadline = new Promise<void>((resolve) => {
       assetDeadline = window.setTimeout(resolve, 1050);
@@ -83,11 +85,13 @@ function startEditionIntro() {
       ) * 1.19;
       root.style.setProperty("--intro-zoom", String(zoom));
 
-      paper.addEventListener("animationend", (event) => {
-        if (event.target === paper && event.animationName === "intro-paper") end();
+      scene.addEventListener("animationend", (event) => {
+        if (event.target === scene && event.animationName === "intro-dissolve") end();
       }, { signal });
       root.dataset.editionIntro = "playing";
-      animationDeadline = window.setTimeout(end, 2450);
+      // The dissolve normally ends the intro. Use its CSS duration for the fallback too.
+      const duration = Number.parseFloat(window.getComputedStyle(scene).animationDuration);
+      animationDeadline = window.setTimeout(end, duration * 1000 + 500);
     });
   }
 
@@ -105,10 +109,28 @@ function startEditionIntro() {
 }
 
 function PrintedFrontPage({ printedAt }: { printedAt: string }) {
-  const [lead] = edition.projects;
+  // Each panel clips the same print at a different offset so the artwork aligns when flat.
+  const page = <PrintedPageFace printedAt={printedAt} />;
 
   return (
     <div id="intro-sheet" className="intro-sheet">
+      <div className="intro-paper-panel intro-paper-panel--upper">
+        <div className="intro-paper-crop">{page}</div>
+      </div>
+      <div className="intro-paper-panel intro-paper-panel--lower">
+        <div className="intro-paper-crop">{page}</div>
+        <div className="intro-paper-curl">
+          <div className="intro-paper-crop">{page}</div>
+        </div>
+      </div>
+      <span className="intro-fold-edge" />
+    </div>
+  );
+}
+
+function PrintedPageFace({ printedAt }: { printedAt: string }) {
+  return (
+    <div className="intro-paper-face">
       <div className="intro-paper-stock">
         <Image
           src="/images/intro-newsprint.webp"
@@ -143,19 +165,23 @@ function PrintedFrontPage({ printedAt }: { printedAt: string }) {
             <p className="intro-print-headline">
               <span className="headline-highlight">Who</span> is
               <br />
-              {edition.name.split(" ")[0]}?
+              {edition.shortName}?
             </p>
-            <p className="intro-print-deck">{frontPageDeck}</p>
+            <p className="intro-print-deck">{edition.frontPageDeck}</p>
             <p className="intro-print-lede">{edition.introduction}</p>
           </div>
           <div className="intro-print-dispatch">
             <p className="intro-print-label folio">✦ The Dispatch</p>
             <div className="photo intro-print-feature">
-              <Image src={lead.image.src} alt="" fill loading="eager" sizes="16vw" />
+              <Image src={featuredProject.image.src} alt="" fill loading="eager" sizes="16vw" />
             </div>
-            <p className="intro-print-story">{lead.name} takes a corner</p>
-            <p>A racing break, right inside VS Code.</p>
+            <p className="intro-print-story">{frontPageDispatch.headline}</p>
+            <p>{frontPageDispatch.summary}</p>
           </div>
+        </div>
+        <div className="intro-print-below-fold">
+          {edition.profile.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <p>{featuredProject.description}</p>
         </div>
       </div>
       <span className="intro-paper-finish" />

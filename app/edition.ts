@@ -1,4 +1,4 @@
-type Project = {
+export type Project = {
   id: string;
   name: string;
   desk: string;
@@ -6,24 +6,33 @@ type Project = {
   description: string;
   stack: string;
   image: { src: string; alt: string; caption: string };
-  repository: string;
+  repository?: string;
   action?: { label: string; url: string };
+  dispatch?: { headline: string; summary: string };
+  paperclip?: boolean;
 };
 
 type Edition = {
   name: string;
+  shortName: string;
   age: number;
-  role: string;
   paper: string;
   location: string;
+  timeZone: string;
   established: number;
   volume: string;
   issue: string;
   email: string;
   portrait: { src: string; alt: string };
+  frontPageDeck: string;
   introduction: string;
   pullQuote: string;
   availability: string;
+  story: { headline: string; subheadline: string; quoteCredit: string };
+  seo: {
+    description: string;
+    socialImage: { src: string; alt: string; width: number; height: number };
+  };
   profile: readonly string[];
   links: readonly { label: string; url: string }[];
   projects: readonly [Project, ...Project[]];
@@ -37,14 +46,15 @@ type Edition = {
   skills: readonly { name: string; tools: string }[];
 };
 
-export const frontPageDeck = "“Found guilty of turning ideas into software.”";
-
+// Start here when making your own edition. See README.md for the image and project fields.
 export const edition: Edition = {
+  // Masthead, portrait and front-page copy. The dateline uses an IANA time zone.
   name: "Aswin Panengal",
+  shortName: "Aswin",
   age: 24,
-  role: "AI engineer & full-stack developer",
   paper: "Aswin Panengal",
   location: "Kerala, India",
+  timeZone: "Asia/Kolkata",
   established: 2026,
   volume: "I",
   issue: "001",
@@ -53,10 +63,16 @@ export const edition: Edition = {
     src: "/images/aswin-lineup.webp",
     alt: "Staged portrait of Aswin Panengal in a jumpsuit marked 007, holding an Aswin name board with cuffed wrists",
   },
+  frontPageDeck: "“Found guilty of turning ideas into software.”",
   introduction:
     "In Kerala, Aswin Panengal builds AI tools and full-stack applications. His projects span office automation and a drifting game inside VS Code.",
   pullQuote: "I build RAG pipelines and automate repetitive workflows.",
   availability: "Open for freelance projects",
+  story: {
+    headline: "The man behind the code",
+    subheadline: "One developer. An unreasonable amount of curiosity.",
+    quoteCredit: "Aswin Panengal, from his portfolio",
+  },
   profile: [
     "Aswin studied computer applications at Calicut University and went on to complete his master’s at Pondicherry University. For his final-year project, ResumeLens, he used semantic search to match résumés to job descriptions and generative AI to give students feedback before they apply.",
     "At JAKS & Associates in Kochi, he took an internal workflow from requirements to deployment with Python, Django and MySQL. In his independent work, he uses TypeScript and Next.js for interfaces and tools like LangGraph and FastAPI to build the systems behind them.",
@@ -66,6 +82,8 @@ export const edition: Edition = {
     { label: "LinkedIn", url: "https://www.linkedin.com/in/aswinpanengal/" },
     { label: "Instagram", url: "https://www.instagram.com/aswinpanengal/" },
   ],
+  // The first project is featured on the front page and leads Selected Work.
+  // Use unique IDs such as "my-project". Dispatch copy and project links are optional.
   projects: [
     {
       id: "drift-68",
@@ -75,6 +93,10 @@ export const edition: Edition = {
       description:
         "Drift 68 brings 3D racing to VS Code. Drive untimed, chase a lap record offline, or race a friend online.",
       stack: "TypeScript · VS Code Extension API · WebGL",
+      dispatch: {
+        headline: "Drift 68 takes a corner",
+        summary: "A racing break, right inside VS Code.",
+      },
       image: {
         src: "/images/drift.webp",
         alt: "A yellow car sliding around a bend in Drift 68",
@@ -94,6 +116,7 @@ export const edition: Edition = {
       description:
         "SmartOps uses LangGraph to send CSV questions to a Pandas calculation engine and PDF questions to semantic search. Each workspace keeps its documents and conversation separate.",
       stack: "Next.js · FastAPI · LangGraph · Pandas · Qdrant",
+      paperclip: true,
       image: {
         src: "/images/smartops.webp",
         alt: "A paper ledger and a stack of typed reports under a desk lamp",
@@ -167,4 +190,22 @@ export const edition: Edition = {
         "PostgreSQL, MySQL, Qdrant, ChromaDB, Pandas, scikit-learn, Docker, Git, Playwright",
     },
   ],
+  // Browser sharing cards use this image and description.
+  seo: {
+    description:
+      "An independent digital newspaper featuring Aswin Panengal’s work in AI, full-stack development, and creative software.",
+    socialImage: {
+      src: "/images/edition-social.jpg",
+      alt: "Aswin Panengal on the front page of his Independent Portfolio Edition",
+      width: 1200,
+      height: 630,
+    },
+  },
+};
+
+// The printed intro and the live front page share the same featured story.
+export const [featuredProject, ...otherProjects] = edition.projects;
+export const frontPageDispatch = featuredProject.dispatch ?? {
+  headline: featuredProject.headline,
+  summary: featuredProject.description,
 };
