@@ -3,7 +3,7 @@ import { edition, featuredProject, frontPageDispatch } from "./edition";
 import { Dateline } from "./press";
 
 // This runs before React hydrates so the intro can cover the first paint.
-// Keep this function self-contained because the page inlines its source.
+// Keep this self-contained. The page inlines only this function's source, with no interpolated content.
 function startEditionIntro() {
   const root = document.documentElement;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");

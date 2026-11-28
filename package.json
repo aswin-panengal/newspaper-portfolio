@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "build": "next build --webpack && node scripts/add-export-csp.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
@@ -21,6 +21,7 @@
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.4.6",
+    "parse5": "8.1.1",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0"
   }

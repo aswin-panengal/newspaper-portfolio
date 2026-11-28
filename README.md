@@ -48,7 +48,7 @@ The paper and ink colors are at the top of `app/globals.css`. Change `--intro-du
 
 ## Build and deploy
 
-For a public deployment, create `.env.local` in the project root or set the same variable in your host’s build settings. Use your production domain.
+Set `SITE_URL` to the newspaper edition’s public HTTPS origin in your host’s build settings so social crawlers receive an absolute share image URL. For a local production build, set it in `.env.local`. Vercel can also supply the production domain through `VERCEL_PROJECT_PRODUCTION_URL` when system environment variables are enabled.
 
 ```dotenv
 SITE_URL=https://example.com
@@ -62,7 +62,9 @@ npm run typecheck
 npm run build
 ```
 
-Deploy the generated `out/` folder to a static host. If you have Python 3 installed, you can preview the export with `python -m http.server 3111 --directory out` and open [localhost:3111](http://localhost:3111).
+On Vercel, point the newspaper edition’s project at this repository. The checked-in `vercel.json` builds and serves `out/` as a static site and applies the HTTP security headers. The build adds a Content Security Policy to each exported HTML document with hashes for its embedded scripts and style blocks. The page keeps its Open Graph and Twitter card tags and uses `noindex, follow` for search crawlers.
+
+To preview the static files locally with Python 3, run `python -m http.server 3111 --directory out` and open [localhost:3111](http://localhost:3111). The Vercel response headers are applied on Vercel.
 
 ## Sample assets
 

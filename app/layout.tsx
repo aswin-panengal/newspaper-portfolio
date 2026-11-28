@@ -28,14 +28,19 @@ const body = localFont({
 });
 
 const { description, socialImage } = edition.seo;
-// Set SITE_URL when building for a public domain so share cards receive an absolute URL.
-const siteUrl = process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined;
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const publicUrl = process.env.SITE_URL || (vercelHost ? `https://${vercelHost}` : undefined);
+const siteUrl = publicUrl ? URL.parse(publicUrl) : null;
+if (publicUrl && (!siteUrl || !["https:", "http:"].includes(siteUrl.protocol) || siteUrl.username || siteUrl.password)) {
+  throw new Error("SITE_URL must be an HTTP(S) URL without credentials.");
+}
 const socialUrl = siteUrl ? new URL(socialImage.src, siteUrl).href : socialImage.src;
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: `${edition.name} | Independent Portfolio Edition`,
   description,
+  robots: { index: false, follow: true },
   openGraph: { title: edition.paper, description, type: "website" },
   twitter: { card: "summary_large_image", title: edition.paper, description },
 };
