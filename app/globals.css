@@ -886,53 +886,63 @@ article:has(.article-links a:focus-visible) .printed-photo::after,
   #front-page {
     overflow-x: clip;
   }
-  .loupe-frame[data-loupe-active] {
-    cursor: none;
-    z-index: 1;
-  }
-  .loupe-frame[data-loupe-active] .loupe {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: clamp(76px, 6.2vw, 96px);
-    aspect-ratio: 1;
-    transform: translate3d(calc(var(--loupe-x) - 50%), calc(var(--loupe-y) - 50%), 0);
-  }
-  .loupe-window {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--paper) url("/images/grain.png") repeat;
-    box-shadow: 0 2px 5px rgb(44 25 12 / 32%);
-  }
-  .loupe::after {
-    content: "";
-    position: absolute;
-    top: -8.6%;
-    left: -9.4%;
-    width: 172.6%;
-    aspect-ratio: 320 / 292;
-    background: url("/images/brass-loupe.webp") center / contain no-repeat;
-    filter: drop-shadow(1px 2px 2px rgb(44 25 12 / 28%));
-  }
-  .loupe-print {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: var(--loupe-width);
-    height: var(--loupe-height);
-    background-size: cover;
-    background-position: center 53%;
-    background-repeat: no-repeat;
-    transform-origin: 0 0;
-    transform: scale(1.65) translate3d(calc(-1 * var(--loupe-x)), calc(-1 * var(--loupe-y)), 0);
-  }
-  .lead-project .loupe-print {
-    background-size: contain;
-    background-position: center;
-    background-color: #b6a99b;
-  }
+}
+.loupe-frame[data-loupe-active] {
+  z-index: 1;
+}
+.loupe-frame[data-loupe-active="mouse"] {
+  cursor: none;
+}
+.loupe-frame[data-loupe-active="touch"] {
+  touch-action: pinch-zoom;
+  -webkit-touch-callout: none;
+}
+.loupe-frame[data-loupe-active] .loupe {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(76px, 6.2vw, 96px);
+  aspect-ratio: 1;
+  transform: translate3d(calc(var(--loupe-x) - 50%), calc(var(--loupe-y) - 50%), 0);
+}
+.loupe-frame[data-loupe-active="touch"] .loupe {
+  width: 76px;
+  transform: translate3d(calc(var(--loupe-touch-x) - 50%), calc(var(--loupe-touch-y) - 50%), 0);
+}
+.loupe-window {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--paper) url("/images/grain.png") repeat;
+  box-shadow: 0 2px 5px rgb(44 25 12 / 32%);
+}
+.loupe::after {
+  content: "";
+  position: absolute;
+  top: -8.6%;
+  left: -9.4%;
+  width: 172.6%;
+  aspect-ratio: 320 / 292;
+  background: url("/images/brass-loupe.webp") center / contain no-repeat;
+  filter: drop-shadow(1px 2px 2px rgb(44 25 12 / 28%));
+}
+.loupe-print {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--loupe-width);
+  height: var(--loupe-height);
+  background-size: cover;
+  background-position: center 53%;
+  background-repeat: no-repeat;
+  transform-origin: 0 0;
+  transform: scale(1.65) translate3d(calc(-1 * var(--loupe-x)), calc(-1 * var(--loupe-y)), 0);
+}
+.lead-project .loupe-print {
+  background-size: contain;
+  background-position: center;
+  background-color: #b6a99b;
 }
 figcaption {
   border-bottom: 1px solid var(--rule);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { edition } from "./edition";
+import { edition } from "../edition";
 
 const localDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: edition.timeZone,

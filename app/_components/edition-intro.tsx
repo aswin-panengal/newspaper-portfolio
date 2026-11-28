@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { edition, featuredProject, frontPageDispatch } from "./edition";
+import { edition, featuredProject, frontPageDispatch } from "../edition";
 import { Dateline } from "./press";
 
 // This runs before React hydrates so the intro can cover the first paint.

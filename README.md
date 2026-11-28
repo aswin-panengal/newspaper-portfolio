@@ -37,12 +37,16 @@ Open [localhost:3000](http://localhost:3000). The development server picks up ed
 | [`app/edition.ts`](app/edition.ts) | Portfolio content for both the printed intro and the live page |
 | [`app/page.tsx`](app/page.tsx) | Section layout and shared newspaper labels |
 | [`app/globals.css`](app/globals.css) | Paper and ink colors, layouts, responsive rules, and animation styles |
-| [`app/edition-intro.tsx`](app/edition-intro.tsx) | Opening animation and its printed front page |
-| [`app/editorial-details.tsx`](app/editorial-details.tsx) | Pencil marks, fingerprint, paperclip, and envelope artwork |
-| [`app/press.tsx`](app/press.tsx) | Dateline, scroll reveals, and the footer ticker |
-| [`app/photo-loupe.tsx`](app/photo-loupe.tsx) | Cursor magnifier on the portrait and featured project |
-| [`app/section-link.tsx`](app/section-link.tsx) | Section links that scroll and move keyboard focus |
+| [`app/_components/edition-intro.tsx`](app/_components/edition-intro.tsx) | Opening animation and its printed front page |
+| [`app/_components/editorial-details.tsx`](app/_components/editorial-details.tsx) | Pencil marks, fingerprint, paperclip, and envelope artwork |
+| [`app/_components/press.tsx`](app/_components/press.tsx) | Dateline, scroll reveals, and the footer ticker |
+| [`app/_components/photo-loupe.tsx`](app/_components/photo-loupe.tsx) | Photo magnifier for mouse and touch |
+| [`app/_components/section-link.tsx`](app/_components/section-link.tsx) | Section links that scroll and move keyboard focus |
 | [`app/layout.tsx`](app/layout.tsx) | Fonts and metadata for search and social previews |
+| [`public/images/`](public/images/) | Photos, textures, and artwork served with the edition |
+| [`scripts/add-export-csp.mjs`](scripts/add-export-csp.mjs) | Adds the Content Security Policy to the static export |
+
+Hover over the portrait or featured project with a mouse. On a touch screen, tap either photo to open the loupe, drag to inspect the image, and tap again or tap away to close it.
 
 The paper and ink colors are at the top of `app/globals.css`. Change `--intro-duration` there to adjust the opening animation. The image `intro-newsprint.webp` supplies the paper texture for the opening cover and the site background. Replace `intro-wall-landscape.webp` and `intro-wall-portrait.webp` to customize the opening backdrop.
 

@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { Envelope, Fingerprint, Paperclip, PencilMark } from "./editorial-details";
+import { EditionIntro } from "./_components/edition-intro";
+import { Envelope, Fingerprint, Paperclip, PencilMark } from "./_components/editorial-details";
+import { PhotoLoupe } from "./_components/photo-loupe";
+import { Dateline, RunningPress, ScrollReveals } from "./_components/press";
+import { SectionLink } from "./_components/section-link";
 import { edition, featuredProject, frontPageDispatch, otherProjects, type Project } from "./edition";
-import { EditionIntro } from "./edition-intro";
-import { PhotoLoupe } from "./photo-loupe";
-import { Dateline, RunningPress, ScrollReveals } from "./press";
-import { SectionLink } from "./section-link";
 
 function ProjectPhoto({
   project,
