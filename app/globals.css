@@ -591,6 +591,29 @@ html[data-edition-intro="playing"] .intro-passing-light {
   94%, 100% { opacity: 0; }
 }
 
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .intro-print-headline {
+    font-size: 9.5cqi;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+
+  .intro-print-below-fold {
+    position: static;
+    margin-top: 3.5cqi;
+  }
+
+  html[data-edition-intro="playing"] .intro-print-cover {
+    /* Clear the printed text before the page starts showing through the scene. */
+    animation: intro-ink-clear 240ms calc(var(--intro-reveal-delay) - 240ms) both;
+  }
+}
+
+@keyframes intro-ink-clear {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 @keyframes intro-land {
   from { transform: scale(0.98); }
   to { transform: scale(1); }
